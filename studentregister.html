@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Scheduler Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/lucide-static/dist/lucide.min.js"></script>
+<style>
+  body { font-family: 'Inter', sans-serif; margin:0; padding:0; }
+  /* LOGIN PAGE */
+  #loginPage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+  .login-card {
+    background: white;
+    padding: 50px 40px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    text-align: center;
+    max-width: 400px;
+    width: 100%;
+  }
+  .login-header { display:flex; justify-content:center; align-items:center; gap:12px; margin-bottom:20px; }
+  .login-header h1 { font-size:28px; color:#6c5ce7; }
+  .login-subtitle { color: #6b7280; font-size:14px; margin-bottom:24px; }
+  .login-card input { width:100%; padding:12px; margin-bottom:16px; border-radius:10px; border:1px solid #d1d5db; font-size:14px; }
+  .login-btn { width:100%; padding:14px; font-size:16px; background: linear-gradient(135deg, #6c5ce7, #341f97); color:white; border:none; border-radius:12px; cursor:pointer; font-weight:bold; }
+  .login-btn:hover { background: linear-gradient(135deg, #341f97, #6c5ce7); }
+  .login-card p { color:#6b7280; font-size:13px; margin-top:16px; }
+
+  /* SUCCESS PAGE */
+  #successPage { display:none; justify-content:center; align-items:center; height:100vh; background: linear-gradient(135deg, #10b981, #059669); color:white; flex-direction:column; text-align:center; }
+  #successPage h1 { font-size:32px; margin-bottom:16px; }
+  #successPage p { font-size:18px; margin-bottom:24px; }
+  #successPage button { padding:12px 24px; font-size:16px; border:none; border-radius:12px; background:white; color:#059669; cursor:pointer; font-weight:bold; }
+
+  /* COURSE SCHEDULER PAGE */
+  #schedulerPage { display:none; min-height:100vh; background:linear-gradient(135deg, #e0f2ff, #e5e7ff); padding:24px; max-width:1200px; margin:0 auto; }
+  .card { background:white; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.08); padding:18px; margin-bottom:18px; }
+  h1,h2,h3 { margin:0; }
+  .header { display:flex; justify-content:space-between; align-items:center; }
+  .header .title { display:flex; align-items:center; gap:10px; font-size:24px; font-weight:bold; }
+  .tabs { display:flex; border-bottom:2px solid #e5e7ff; }
+  .tab { flex:1; padding:12px; text-align:center; cursor:pointer; font-weight:600; color:#6b7280; }
+  .tab.active { color:#4f46e5; border-bottom:2px solid #4f46e5; }
+  .grid { display:grid; grid-template-columns:1fr 2fr; gap:18px; margin-top:18px; }
+  input, select { width:100%; padding:8px; border-radius:8px; border:1px solid #d1d5db; margin-bottom:12px; }
+  .course { background:#fff; padding:16px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.05); margin-bottom:12px; }
+  .course:hover { box-shadow:0 8px 20px rgba(0,0,0,0.08); }
+  .course-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .badge { background:#e0e7ff; color:#4f46e5; padding:4px 10px; border-radius:999px; font-weight:600; font-size:13px; }
+  .course-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px; color:#6b7280; }
+  .btn { padding:8px 12px; border:none; border-radius:8px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .btn.add { background:#4f46e5; color:white; }
+  .btn.add:hover { background:#4338ca; }
+  .btn.remove { background:transparent; color:#ef4444; font-weight:700; }
+  .progress-track { width:120px; height:8px; background:#e5e7eb; border-radius:999px; overflow:hidden; display:inline-block; vertical-align:middle; margin-left:6px; }
+  .progress-fill { height:100%; border-radius:999px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { border:1px solid #e5e7eb; padding:6px; text-align:center; font-size:13px; }
+  th { background:#f9fafb; font-weight:700; }
+  .class-block { background:#e0e7ff; border-left:4px solid #4f46e5; padding:4px; border-radius:6px; display:flex; flex-direction:column; justify-content:center; height:100%; }
+  .actions { display:flex; justify-content:flex-end; gap:12px; margin-top:12px; }
+  .actions .btn { padding:8px 16px; border-radius:8px; }
+  .actions .btn.green { background:#10b981; color:white; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-header">
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#6c5ce7" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.77 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
+      <h1>Course Scheduler</h1>
+    </div>
+    <p class="login-subtitle">Enter your credentials to continue</p>
+    <input type="text" id="usernameInput" placeholder="Username" />
+    <input type="password" placeholder="Password" />
+    <button class="btn add login-btn" onclick="login()">Login</button>
+    <p>Welcome! Let's build your course schedule.</p>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div id="successPage">
+  <h1>Registration Successful!</h1>
+  <p>Your courses have been successfully registered.</p>
+  <button onclick="goToScheduler()">Go to Scheduler</button>
+</div>
+
+<!-- COURSE SCHEDULER PAGE -->
+<div class="container" id="schedulerPage">
+
+  <!-- Header -->
+  <div class="card header">
+    <div class="title">Course Scheduler</div>
+    <div>Total Credits: <span id="totalCredits">0</span></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="card tabs">
+    <div class="tab active" id="tab-browse">Browse Courses</div>
+    <div class="tab" id="tab-schedule">My Schedule (<span id="countSelected">0</span>)</div>
+  </div>
+
+  <div class="grid">
+    <!-- Filters -->
+    <div>
+      <div class="card">
+        <h2>Filters</h2>
+        <input type="text" id="searchInput" placeholder="Course name or code..." />
+        <select id="deptSelect">
+          <option value="all">All Departments</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="Mathematics">Mathematics</option>
+          <option value="English">English</option>
+          <option value="Physics">Physics</option>
+          <option value="History">History</option>
+          <option value="Biology">Biology</option>
+          <option value="Economics">Economics</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Courses List / Schedule -->
+    <div>
+      <div id="browseArea"></div>
+      <div id="scheduleArea" style="display:none">
+        <div class="card">
+          <h2>Selected Courses</h2>
+          <div id="selectedContainer"></div>
+        </div>
+        <div class="card">
+          <h2>Weekly Schedule</h2>
+          <div style="overflow-x:auto"><table id="scheduleTable"></table></div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="showSuccessPage()">Save Draft</button>
+          <button class="btn green" onclick="showSuccessPage()">Submit Registration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const availableCourses = [
+  { id:1, code:'CS101', name:'Introduction to Programming', credits:3, department:'Computer Science', professor:'Dr. Smith', days:['Mon','Wed','Fri'], time:'9:00 AM - 10:00 AM', seats:25, enrolled:18 },
+  { id:2, code:'MATH201', name:'Calculus II', credits:4, department:'Mathematics', professor:'Dr. Johnson', days:['Tue','Thu'], time:'10:30 AM - 12:00 PM', seats:30, enrolled:22 },
+  { id:3, code:'ENG102', name:'English Composition', credits:3, department:'English', professor:'Prof. Williams', days:['Mon','Wed'], time:'1:00 PM - 2:30 PM', seats:20, enrolled:15 },
+  { id:4, code:'PHYS101', name:'General Physics I', credits:4, department:'Physics', professor:'Dr. Brown', days:['Tue','Thu'], time:'8:00 AM - 9:30 AM', seats:28, enrolled:20 },
+  { id:5, code:'HIST201', name:'World History', credits:3, department:'History', professor:'Dr. Davis', days:['Mon','Wed','Fri'], time:'11:00 AM - 12:00 PM', seats:35, enrolled:30 },
+  { id:6, code:'CS201', name:'Data Structures', credits:3, department:'Computer Science', professor:'Dr. Wilson', days:['Tue','Thu'], time:'2:00 PM - 3:30 PM', seats:25, enrolled:19 },
+  { id:7, code:'BIO101', name:'Introduction to Biology', credits:4, department:'Biology', professor:'Dr. Martinez', days:['Mon','Wed'], time:'9:00 AM - 10:30 AM', seats:30, enrolled:25 },
+  { id:8, code:'ECON101', name:'Principles of Economics', credits:3, department:'Economics', professor:'Prof. Anderson', days:['Tue','Thu'], time:'1:00 PM - 2:30 PM', seats:40, enrolled:32 },
+];
+
+const weekDays = ['Mon','Tue','Wed','Thu','Fri'];
+const timeSlots = ['8:00 AM - 9:30 AM','9:00 AM - 10:00 AM','10:30 AM - 12:00 PM','11:00 AM - 12:00 PM','1:00 PM - 2:30 PM','2:00 PM - 3:30 PM'];
+
+let selectedCourses = [];
+let searchTerm = '';
+let selectedDept = 'all';
+
+const browseArea = document.getElementById('browseArea');
+const scheduleArea = document.getElementById('scheduleArea');
+const selectedContainer = document.getElementById('selectedContainer');
+const totalCreditsEl = document.getElementById('totalCredits');
+const countSelectedEl = document.getElementById('countSelected');
+
+function renderCourses(){
+  browseArea.innerHTML='';
+  let filtered = availableCourses.filter(c=>{
+    const matchSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase()) || c.code.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchDept = selectedDept==='all' || c.department===selectedDept;
+    return matchSearch && matchDept;
+  });
+  if(filtered.length===0){ browseArea.innerHTML='<div class="card">No courses found</div>'; return; }
+
+  filtered.forEach(c=>{
+    const div = document.createElement('div'); div.className='course';
+    div.innerHTML=`
+      <div class="course-header"><div><strong>${c.code}</strong> - ${c.name}</div><span class="badge">${c.credits} Credits</span></div>
+      <div class="course-grid">
+        <div>Professor: ${c.professor}</div>
+        <div>Department: ${c.department}</div>
+        <div>Time: ${c.time}</div>
+        <div>Days: ${c.days.join(', ')}</div>
+      </div>
+      <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+        <div>Seats: ${c.seats-c.enrolled}/${c.seats}
+          <div class="progress-track"><div class="progress-fill" style="width:${(c.enrolled/c.seats)*100}%; background:${(c.enrolled/c.seats)>0.8?'#ef4444':'#10b981'}"></div></div>
+        </div>
+        <button class="btn add" onclick="addCourse(${c.id})">Add Course</button>
+      </div>
+    `;
+    browseArea.appendChild(div);
+  });
+}
+
+function addCourse(id){
+  const c = availableCourses.find(c=>c.id===id);
+  if(selectedCourses.find(s=>s.id===id)){ alert('Already added'); return; }
+  const conflict = selectedCourses.some(s=> s.days.some(d=>c.days.includes(d)) && s.time===c.time );
+  if(conflict){ alert('Time conflict'); return; }
+  selectedCourses.push(c); updateUI();
+}
+
+function removeCourse(id){ selectedCourses = selectedCourses.filter(c=>c.id!==id); updateUI(); }
+
+function updateUI(){
+  totalCreditsEl.textContent = selectedCourses.reduce((s,c)=>s+c.credits,0);
+  countSelectedEl.textContent = selectedCourses.length;
+
+  selectedContainer.innerHTML='';
+  selectedCourses.forEach(c=>{
+    const div = document.createElement('div');
+    div.className='course';
+    div.style.display='flex'; div.style.justifyContent='space-between'; div.style.alignItems='center';
+    div.innerHTML=`<div>${c.code} - ${c.name} (${c.days.join(', ')} • ${c.time})</div>
+    <button class="btn remove" onclick="removeCourse(${c.id})">Remove</button>`;
+    selectedContainer.appendChild(div);
+  });
+
+  buildSchedule();
+}
+
+function buildSchedule(){
+  let html = '<thead><tr><th>Time</th>';
+  weekDays.forEach(d => { html += `<th>${d}</th>`; });
+  html += '</tr></thead><tbody>';
+  
+  timeSlots.forEach(t => {
+    html += `<tr><td>${t}</td>`;
+    weekDays.forEach(d => {
+      const course = selectedCourses.find(s => s.days.includes(d) && s.time === t);
+      if (course) {
+        html += `<td><div class="class-block"><strong>${course.code}</strong><br>${course.professor}</div></td>`;
+      } else {
+        html += '<td></td>';
+      }
+    });
+    html += '</tr>';
+  });
+  
+  html += '</tbody>';
+  document.getElementById('scheduleTable').innerHTML = html;
+}
+
+document.getElementById('searchInput').addEventListener('input',e=>{ searchTerm=e.target.value; renderCourses(); });
+document.getElementById('deptSelect').addEventListener('change',e=>{ selectedDept=e.target.value; renderCourses(); });
+
+document.getElementById('tab-browse').addEventListener('click',()=>{
+  document.getElementById('tab-browse').classList.add('active');
+  document.getElementById('tab-schedule').classList.remove('active');
+  browseArea.style.display='block'; scheduleArea.style.display='none';
+});
+document.getElementById('tab-schedule').addEventListener('click',()=>{
+  document.getElementById('tab-schedule').classList.add('active');
+  document.getElementById('tab-browse').classList.remove('active');
+  browseArea.style.display='none'; scheduleArea.style.display='block';
+});
+
+function login() {
+  const username = document.getElementById('usernameInput').value;
+  if(username.trim() === '') { alert('Enter username'); return; }
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('schedulerPage').style.display='block';
+}
+
+function showSuccessPage() {
+  document.getElementById('schedulerPage').style.display='none';
+  document.getElementById('successPage').style.display='flex';
+}
+
+function goToScheduler() {
+  document.getElementById('successPage').style.display='none';
+  document.getElementById('schedulerPage').style.display='block';
+}
+
+renderCourses();
+</script>
+</body>
+</html>
